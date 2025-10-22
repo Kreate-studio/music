@@ -37,14 +37,17 @@ module.exports = {
     const canvas = createCanvas(canvasWidth, canvasHeight);
     const ctx = canvas.getContext('2d');
 
-    // Background
-    ctx.fillStyle = '#1E1E2E'; // Dark background
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  // Background: white to orange gradient
+  const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  gradient.addColorStop(0, '#FFFFFF'); // White
+  gradient.addColorStop(1, '#FFA500'); // Orange
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // **Border**
-    ctx.strokeStyle = '#FFD700'; // Gold color for border
-    ctx.lineWidth = 8;
-    ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+  // **Border**
+  ctx.strokeStyle = '#000000'; // Black border
+  ctx.lineWidth = 10;
+  ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
 
     // **Trophy Image**
     const trophy = await loadImage(
@@ -52,17 +55,18 @@ module.exports = {
     ); // Replace with a valid trophy emoji image URL
     ctx.drawImage(trophy, 30, 30, 60, 60); // Position and size
 
-    // Header
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 50px Arial, sans-serif';
-    ctx.fillText('Leaderboard', 100, 80); // Adjusted to not overlap with trophy
+  // Header
+  ctx.fillStyle = '#000000'; // Black header
+  ctx.font = 'bold 50px Arial, sans-serif';
+  ctx.fillText('Leaderboard', 100, 80); // Adjusted to not overlap with trophy
 
-    // Column Titles
-    ctx.font = 'bold 28px Arial, sans-serif';
-    ctx.fillText('Rank', 40, 130);
-    ctx.fillText('User', 140, 130);
-    ctx.fillText('Level', 500, 130);
-    ctx.fillText('XP', 700, 130);
+  // Column Titles
+  ctx.font = 'bold 28px Arial, sans-serif';
+  ctx.fillStyle = '#FFA500'; // Orange column titles
+  ctx.fillText('Rank', 40, 130);
+  ctx.fillText('User', 140, 130);
+  ctx.fillText('Level', 500, 130);
+  ctx.fillText('XP', 700, 130);
 
     // Draw leaderboard rows
     for (let index = 0; index < topMembers.length; index++) {
@@ -84,7 +88,8 @@ module.exports = {
       const y = 180 + index * 50;
 
       // Draw rank number
-      ctx.fillStyle = '#FFFFFF';
+  // Alternate row colors for visibility
+  ctx.fillStyle = index % 2 === 0 ? '#000000' : '#FFA500';
       ctx.font = '24px Arial, sans-serif';
       ctx.fillText(`#${index + 1}`, 40, y);
 
@@ -97,9 +102,11 @@ module.exports = {
       }
 
       // Draw user name
+      ctx.fillStyle = '#000000';
       ctx.fillText(userTag, 160, y);
 
       // Draw level and XP
+      ctx.fillStyle = '#FFA500';
       ctx.fillText(`${member.level}`, 500, y);
       ctx.fillText(`${member.xp}`, 700, y);
     }

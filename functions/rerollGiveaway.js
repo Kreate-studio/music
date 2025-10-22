@@ -3,6 +3,8 @@ const Giveaway = require('../models/Giveaway');
 
 async function rerollGiveaway(interaction) {
   try {
+    // Defer the reply immediately to prevent timeout
+    await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
     const messageId = interaction.options.getString('message_id');
     const giveaway = await Giveaway.findOne({ messageId, ongoing: false });
 
@@ -81,24 +83,50 @@ async function rerollGiveaway(interaction) {
       await message.edit({ embeds: [embed] }).catch(() => null);
     }
 
-    await interaction.reply({
+    // Create winner embed
+    const winnerEmbed = new EmbedBuilder()
+      .setTitle('🎉 Giveaway Winners! 🎉')
+      .setDescription(
+        `Congratulations to the new winners of **${giveaway.prize}**!\n\n**Winners:** ${winners.map((w) => `<@${w}>`).join(', ')}\n\nThank you to all participants!`
+      )
+      .setColor('#00FF00')
+      .setTimestamp();
+
+    if (giveaway.image) {
+      winnerEmbed.setImage(giveaway.image);
+    }
+
+    // Set winner's avatar as thumbnail if there's only one winner
+    if (winners.length === 1) {
+      const winnerUser = await interaction.guild.members.fetch(winners[0]).catch(() => null);
+      if (winnerUser) {
+        winnerEmbed.setThumbnail(winnerUser.user.displayAvatarURL({ dynamic: true, size: 256 }));
+      }
+    }
+
+    await interaction.editReply({
       content: `🎉 New winners: ${winners.map((w) => `<@${w}>`).join(', ')}! Congratulations!`,
-      flags: MessageFlags.Ephemeral,
     });
 
-    // Announce new winners in the channel
+    // Announce new winners in the channel with embed
     await channel
-      .send(
-        `🎉 New winners for **${giveaway.prize}**: ${winners.map((w) => `<@${w}>`).join(', ')}! Congratulations!`
-      )
+      .send({ embeds: [winnerEmbed] })
       .catch(() => null);
   } catch (error) {
     console.error('Error rerolling giveaway:', error);
-    await interaction.reply({
-      content:
-        'An error occurred while rerolling the giveaway. Please try again later.',
-      flags: MessageFlags.Ephemeral,
-    });
+    if (!interaction.replied) {
+      await interaction.reply({
+        content:
+          'An error occurred while rerolling the giveaway. Please try again later.',
+        flags: MessageFlags.Ephemeral,
+      });
+    } else {
+      await interaction.followUp({
+        content:
+          'An error occurred while rerolling the giveaway. Please try again later.',
+        flags: MessageFlags.Ephemeral,
+      });
+    }
   }
 }
 

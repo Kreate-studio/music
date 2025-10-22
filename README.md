@@ -1,17 +1,17 @@
 <div align="center">
 
-  <h1><img src="utils/logo.jpg" alt="Lanya Logo" width="35"> Lanya2.0 Discord Bot</h1>
+  <h1><img src="utils/logo.jpg" alt="Kiaren Logo" width="35"> Kiaren2.0 Discord Bot</h1>
   <br>
   <p><strong>An open-source Discord bot designed to enhance community interaction with a variety of engaging and useful features.</strong></p>
   
   [![Discord](https://img.shields.io/discord/1342840214573416458?color=5865F2&logo=discord&logoColor=white)](https://discord.gg/kAYpdenZ8b)
-  [![License](https://img.shields.io/github/license/gaurav87565/Lanya-2.0)](LICENSE)
-  [![Stars](https://img.shields.io/github/stars/gaurav87565/Lanya-2.0?style=social)](https://github.com/gaurav87565/Lanya-2.0/stargazers)
+  [![License](https://img.shields.io/github/license/gaurav87565/Kiaren-2.0)](LICENSE)
+  [![Stars](https://img.shields.io/github/stars/gaurav87565/Kiaren-2.0?style=social)](https://github.com/gaurav87565/Kiaren-2.0/stargazers)
 </div>
 
-## ✨ About Lanya
+## ✨ About Kiaren
 
-Lanya is a Discord bot built to improve server engagement and provide useful tools for both administrators and members. With commands ranging from fun interactions to powerful moderation tools.
+Kiaren is a Discord bot built to improve server engagement and provide useful tools for both administrators and members. With commands ranging from fun interactions to powerful moderation tools.
 
 ## 🚀 Features
 
@@ -173,8 +173,8 @@ For any assistance, feature requests, or bug reports, join our official support 
 1. **Clone the Repository**
 
 ```bash
-git clone https://github.com/gaurav87565/Lanya-2.0.git
-cd Lanya
+git clone https://github.com/gaurav87565/Kiaren-2.0.git
+cd Kiaren
 ```
 
 2. **Install Dependencies**
@@ -207,7 +207,7 @@ npm run start:prod
 ## 🧩 Project Structure
 
 ```
-Lanya/
+Kiaren/
 ├── commands/           # Command files organized by category
 ├── events/             # Event handler files
 ├── models/             # Database models

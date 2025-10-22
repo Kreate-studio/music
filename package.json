@@ -1,19 +1,19 @@
 {
-  "name": "lanya",
+  "name": "kiaren",
   "version": "3.4.3",
   "description": "An open-source Discord bot designed to enhance community interaction with a variety of engaging and useful features.",
-  "main": "lanya.js",
+  "main": "kiaren.js",
   "keywords": [
     "javascript",
     "discord",
     "moderation",
     "discordjs",
-    "lanya"
+  "kiaren"
   ],
   "author": "birajrai",
   "license": "MIT",
   "scripts": {
-    "start": "cross-env NODE_NO_WARNINGS=1 node lanya.js",
+  "start": "cross-env NODE_NO_WARNINGS=1 node kiaren.js",
     "setup": "node setup.js",
     "format": "npx prettier --write ."
   },

@@ -1,5 +1,6 @@
 const { Events } = require('discord.js');
 const { GuildSettings, MemberData, LevelRoles } = require('../models/Level');
+const { ActivityData } = require('../models/Activity');
 
 const cooldowns = new Map();
 const messageTimestamps = new Map();
@@ -43,6 +44,72 @@ module.exports = {
 
     memberData.xp += xpToAdd;
     memberData.totalXp += xpToAdd;
+
+    // Update activity data
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const weekStart = new Date(today);
+    weekStart.setDate(today.getDate() - today.getDay());
+    const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+
+    let activityData = await ActivityData.findOne({
+      guildId: message.guild.id,
+      userId: message.author.id,
+      date: { $gte: today },
+    });
+
+    if (!activityData) {
+      activityData = new ActivityData({
+        guildId: message.guild.id,
+        userId: message.author.id,
+        date: today,
+        dailyCount: 0,
+        weeklyCount: 0,
+        monthlyCount: 0,
+        streak: 0,
+        lastActive: new Date(),
+      });
+    }
+
+    // Check for streak
+    const yesterday = new Date(today);
+    yesterday.setDate(today.getDate() - 1);
+    const lastActivity = await ActivityData.findOne({
+      guildId: message.guild.id,
+      userId: message.author.id,
+      date: { $gte: yesterday, $lt: today },
+    });
+
+    if (lastActivity && lastActivity.lastActive.toDateString() === yesterday.toDateString()) {
+      activityData.streak = lastActivity.streak + 1;
+      if (activityData.streak > activityData.highestStreak) {
+        activityData.highestStreak = activityData.streak;
+      }
+    } else if (!lastActivity || lastActivity.lastActive.toDateString() !== today.toDateString()) {
+      activityData.streak = 1;
+      if (activityData.streak > activityData.highestStreak) {
+        activityData.highestStreak = activityData.streak;
+      }
+    }
+
+    activityData.dailyCount += 1;
+    activityData.weeklyCount += 1;
+    activityData.monthlyCount += 1;
+    activityData.lastActive = new Date();
+
+    // Track additional activities from the message
+    if (message.attachments.size > 0) {
+      activityData.attachmentsSent += message.attachments.size;
+    }
+
+    // Count mentions given
+    const mentionRegex = /<@!?(\d+)>/g;
+    const mentions = message.content.match(mentionRegex);
+    if (mentions) {
+      activityData.mentionsGiven += mentions.length;
+    }
+
+    await activityData.save();
 
     const calculateXpNeeded = (level) => {
       if (level === 1) return guildData.startingXp || 100;

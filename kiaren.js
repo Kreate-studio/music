@@ -28,12 +28,15 @@ const client = new Client({
 });
 
 client.lavalink = new LavalinkManager({
+  // Build node config from environment with a 'secure' flag when using port 443
   nodes: [
     {
-      authorization: process.env.LL_PASSWORD,
+      id: process.env.LL_NAME,
       host: process.env.LL_HOST,
       port: parseInt(process.env.LL_PORT, 10),
-      id: process.env.LL_NAME,
+      authorization: process.env.LL_PASSWORD,
+      // many public lavalink providers use TLS on port 443; explicitly set secure
+      secure: String(process.env.LL_PORT) === '443' || process.env.LL_SECURE === 'true',
     },
   ],
   sendToShard: (guildId, payload) =>
@@ -41,7 +44,7 @@ client.lavalink = new LavalinkManager({
   autoSkip: true,
   client: {
     id: process.env.DISCORD_CLIENT_ID,
-    username: 'Lanya',
+  username: 'Kiaren',
   },
   playerOptions: {
     onEmptyQueue: {

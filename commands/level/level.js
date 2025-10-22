@@ -59,15 +59,17 @@ module.exports = {
     const canvas = createCanvas(canvasWidth, canvasHeight);
     const ctx = canvas.getContext('2d'); // ✅ Ensure ctx is defined before using it
 
-    ctx.fillStyle = '#1C1F26';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#2C2F33';
-    ctx.fillRect(20, 20, canvas.width - 40, canvas.height - 40);
+  // White to orange gradient background
+  const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  gradient.addColorStop(0, '#FFFFFF'); // White
+  gradient.addColorStop(1, '#FFA500'); // Orange
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    const innerStrokeColor = 'rgba(255, 255, 255, 0.3)';
-    ctx.strokeStyle = innerStrokeColor;
-    ctx.lineWidth = 15;
-    ctx.strokeRect(7.5, 7.5, canvas.width - 15, canvas.height - 15);
+  // Border: black
+  ctx.strokeStyle = '#000000';
+  ctx.lineWidth = 15;
+  ctx.strokeRect(7.5, 7.5, canvas.width - 15, canvas.height - 15);
 
     const avatarUrl = targetUser.displayAvatarURL?.({
       extension: 'webp',
@@ -150,11 +152,12 @@ module.exports = {
         flags: 64,
       });
     }
-    ctx.fillStyle = '#EAEAEA';
-    ctx.font = 'bold 52px Arial, sans-serif';
-    ctx.fillText(`${targetUser.username}`, 245, 110);
-    ctx.font = 'bold 30px Arial, sans-serif';
-    ctx.fillText(`XP: ${memberData.xp} / ${xpNeeded}`, 245, 151);
+  ctx.fillStyle = '#000000';
+  ctx.font = 'bold 52px Arial, sans-serif';
+  ctx.fillText(`${targetUser.username}`, 245, 110);
+  ctx.font = 'bold 30px Arial, sans-serif';
+  ctx.fillStyle = '#FFA500';
+  ctx.fillText(`XP: ${memberData.xp} / ${xpNeeded}`, 245, 151);
 
     const leaderboardRank = await this.getLeaderboardRank(
       interaction.guild.id,
@@ -162,8 +165,8 @@ module.exports = {
       memberData.xp
     );
 
-    ctx.fillStyle = '#5E81AC';
-    ctx.font = 'bold 40px Arial, sans-serif';
+  ctx.fillStyle = '#000000';
+  ctx.font = 'bold 40px Arial, sans-serif';
 
     const rankText = `Rank #${leaderboardRank}`;
     const levelText = `Level ${memberData.level}`;
@@ -182,7 +185,7 @@ module.exports = {
     const progressBarX = 245;
     const progressBarY = 160;
 
-    ctx.fillStyle = '#EAEAEA';
+    ctx.fillStyle = '#000000';
     this.roundRect(
       ctx,
       progressBarX,
@@ -200,16 +203,20 @@ module.exports = {
         ctx,
         progressBarX,
         progressBarY,
-        Math.max(1, Math.min(progress * progressBarWidth, progressBarWidth)), // 🔹 Prevents negative or 0 width
+        Math.max(1, Math.min(progress * progressBarWidth, progressBarWidth)),
         progressBarHeight,
         20
       );
-      ctx.fillStyle = '#43B581';
+      // Progress bar: orange to red gradient
+      const barGradient = ctx.createLinearGradient(progressBarX, progressBarY, progressBarX + progressBarWidth, progressBarY);
+      barGradient.addColorStop(0, '#FFA500');
+      barGradient.addColorStop(1, '#FF4444');
+      ctx.fillStyle = barGradient;
       ctx.fill();
       ctx.restore();
     }
 
-    ctx.fillStyle = '#EAEAEA';
+    ctx.fillStyle = '#000000';
     ctx.font = 'bold 36px Arial, sans-serif';
     ctx.fillText(
       `${Math.floor(progress * 100)}%`,

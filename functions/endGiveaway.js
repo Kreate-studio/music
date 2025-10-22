@@ -3,6 +3,8 @@ const Giveaway = require('../models/Giveaway');
 
 async function endGiveaway(interaction) {
   try {
+    // Defer the reply immediately to prevent timeout
+    await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
     const messageId = interaction.options.getString('message_id');
     const giveaway = await Giveaway.findOne({ messageId, ongoing: true });
 
@@ -93,22 +95,49 @@ async function endGiveaway(interaction) {
     embed.setColor('#00FF00');
 
     await message.edit({ embeds: [embed], components: [] }).catch(() => null);
-    await channel
-      .send(
-        `🎉 Congratulations ${winners.map((w) => `<@${w}>`).join(', ')}! You won **${giveaway.prize}**! 🎉`
+
+    // Create winner embed
+    const winnerEmbed = new EmbedBuilder()
+      .setTitle('🎉 Giveaway Winners! 🎉')
+      .setDescription(
+        `Congratulations to the winners of **${giveaway.prize}**!\n\n**Winners:** ${winners.map((w) => `<@${w}>`).join(', ')}\n\nThank you to all participants!`
       )
+      .setColor('#00FF00')
+      .setTimestamp();
+
+    if (giveaway.image) {
+      winnerEmbed.setImage(giveaway.image);
+    }
+
+    // Set winner's avatar as thumbnail if there's only one winner
+    if (winners.length === 1) {
+      const winnerUser = await interaction.guild.members.fetch(winners[0]).catch(() => null);
+      if (winnerUser) {
+        winnerEmbed.setThumbnail(winnerUser.user.displayAvatarURL({ dynamic: true, size: 256 }));
+      }
+    }
+
+    await channel
+      .send({ embeds: [winnerEmbed] })
       .catch(() => null);
-    await interaction.reply({
+    await interaction.editReply({
       content: 'Giveaway ended successfully and winners have been announced!',
-      flags: MessageFlags.Ephemeral,
     });
   } catch (error) {
     console.error('Error ending giveaway:', error);
-    await interaction.reply({
-      content:
-        'An error occurred while ending the giveaway. Please try again later.',
-      flags: MessageFlags.Ephemeral,
-    });
+    if (!interaction.replied) {
+      await interaction.reply({
+        content:
+          'An error occurred while ending the giveaway. Please try again later.',
+        flags: MessageFlags.Ephemeral,
+      });
+    } else {
+      await interaction.followUp({
+        content:
+          'An error occurred while ending the giveaway. Please try again later.',
+        flags: MessageFlags.Ephemeral,
+      });
+    }
   }
 }
 

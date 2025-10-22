@@ -13,25 +13,50 @@ async function startGiveaway(interaction) {
     // Defer the reply immediately to prevent timeout
     await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 
-    const duration = interaction.options.getString('duration');
+    const duration = interaction.options.getString('duration').trim();
     const prize = interaction.options.getString('prize');
     const winners = interaction.options.getInteger('winners');
     const requiredRole = interaction.options.getRole('required_role');
     const channel = interaction.options.getChannel('channel');
+    const image = interaction.options.getString('image');
     const channelId = channel ? channel.id : interaction.channel.id;
-    const endTime = Date.now() + ms(duration);
-    const durationRegex = /^(?:\d+d)?(?:\d+h)?(?:\d+m)?(?:\d+s)?$/;
+    // Parse duration using a custom parser for formats like 1m30s
+    let parsedDuration = 0;
+    const durationRegex = /(\d+)([dhms])/gi;
+    let match;
+    while ((match = durationRegex.exec(duration)) !== null) {
+      const value = parseInt(match[1]);
+      const unit = match[2].toLowerCase();
+      switch (unit) {
+        case 'd':
+          parsedDuration += value * 24 * 60 * 60 * 1000;
+          break;
+        case 'h':
+          parsedDuration += value * 60 * 60 * 1000;
+          break;
+        case 'm':
+          parsedDuration += value * 60 * 1000;
+          break;
+        case 's':
+          parsedDuration += value * 1000;
+          break;
+      }
+    }
+    // If no matches, try ms() as fallback
+    if (parsedDuration === 0) {
+      parsedDuration = ms(duration);
+    }
 
-    // Validate duration format
-    if (!durationRegex.test(duration)) {
+    // Validate that ms() successfully parsed the duration
+    if (isNaN(parsedDuration)) {
       return interaction.editReply({
-        content: 'Invalid duration format! Use something like `1d2h30m40s`.',
+        content: 'Invalid duration format! Use something like `1d2h30m40s` or `1m30s`.',
         flags: [MessageFlags.Ephemeral],
       });
     }
 
     // Validate minimum duration (30 seconds)
-    if (ms(duration) < 30000) {
+    if (parsedDuration < 30000) {
       return interaction.editReply({
         content: 'Giveaway duration must be at least 30 seconds!',
         flags: [MessageFlags.Ephemeral],
@@ -39,12 +64,14 @@ async function startGiveaway(interaction) {
     }
 
     // Validate maximum duration (30 days)
-    if (ms(duration) > 2592000000) {
+    if (parsedDuration > 2592000000) {
       return interaction.editReply({
         content: 'Giveaway duration cannot be longer than 30 days!',
         flags: [MessageFlags.Ephemeral],
       });
     }
+
+    const endTime = Date.now() + parsedDuration;
 
     // Validate winners count
     if (winners < 1) {
@@ -94,6 +121,10 @@ async function startGiveaway(interaction) {
       .setColor('#FF0000')
       .setTimestamp(endTime);
 
+    if (image) {
+      embed.setImage(image);
+    }
+
     if (requiredRole) {
       embed.addFields({
         name: 'Required Role',
@@ -125,6 +156,7 @@ async function startGiveaway(interaction) {
       ongoing: true,
       requiredRole: requiredRole ? requiredRole.id : null,
       hostId: interaction.user.id,
+      image: image,
     });
 
     await giveaway.save();

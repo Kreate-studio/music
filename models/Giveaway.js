@@ -11,6 +11,7 @@ const giveawaySchema = new mongoose.Schema({
   ongoing: Boolean,
   requiredRole: String,
   hostId: String,
+  image: String,
 });
 
 module.exports = mongoose.model('Giveaway', giveawaySchema);

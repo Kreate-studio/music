@@ -6,7 +6,7 @@ const {
   EmbedBuilder,
   AttachmentBuilder,
 } = require('discord.js');
-const WorldWar = require('../../models/WorldWar');
+const RealmWar = require('../../models/WorldWar');
 const path = require('path');
 const Canvas = require('canvas');
 const sharp = require('sharp');
@@ -14,12 +14,12 @@ const fetch = require('node-fetch');
 
 module.exports = {
   data: new SlashCommandBuilder()
-    .setName('worldwar')
-    .setDescription('Manage the WorldWar game')
+    .setName('realmwar')
+    .setDescription('Manage the RealmWar (Dark Fantasy) game')
     .addSubcommand((subcommand) =>
       subcommand
-        .setName('setup')
-        .setDescription('Setup the WorldWar game')
+  .setName('setup')
+  .setDescription('Prepare the RealmWar: gather your champions for a battle in the cursed lands')
         .addIntegerOption((option) =>
           option
             .setName('min_participants')
@@ -34,17 +34,17 @@ module.exports = {
         )
     )
     .addSubcommand((subcommand) =>
-      subcommand.setName('start').setDescription('Start the WorldWar game.')
+  subcommand.setName('start').setDescription('Begin the RealmWar: unleash the darkness.')
     )
     .addSubcommand((subcommand) =>
       subcommand
-        .setName('cancel')
-        .setDescription('Cancel the active WorldWar game.')
+  .setName('cancel')
+  .setDescription('Cancel the active RealmWar (dark fantasy) game.')
     )
     .addSubcommand((subcommand) =>
       subcommand
-        .setName('stop')
-        .setDescription('Stop the current WorldWar game early.')
+  .setName('stop')
+  .setDescription('End the RealmWar before the last soul falls.')
     ),
 
   async execute(interaction) {
@@ -66,7 +66,7 @@ async function setupGame(interaction) {
   if (!interaction.member.permissions.has('ManageServer')) {
     return interaction.reply({
       content:
-        'You do not have `ManageServer` permission to manage worldwar game',
+        'You do not have `ManageServer` permission to manage RealmWar (dark fantasy) game',
       ephemeral: true,
     });
   }
@@ -82,14 +82,14 @@ async function setupGame(interaction) {
 
   let warNumber;
   try {
-    const count = await WorldWar.countDocuments();
+    const count = await RealmWar.countDocuments();
     warNumber = count + 1;
   } catch (error) {
     console.error('Error counting documents:', error);
     warNumber = 1;
   }
 
-  const newGame = new WorldWar({
+  const newGame = new RealmWar({
     warNumber,
     minParticipants: min,
     maxParticipants: max,
@@ -107,66 +107,66 @@ async function setupGame(interaction) {
   }
 
   const joinButton = new ButtonBuilder()
-    .setCustomId(`worldwar-join-${warNumber}`)
-    .setLabel('Join the WorldWar!')
-    .setStyle(ButtonStyle.Primary);
+    .setCustomId(`realmwar-join-${warNumber}`)
+    .setLabel('Join the RealmWar!')
+    .setStyle(ButtonStyle.Danger);
 
   const row = new ActionRowBuilder().addComponents(joinButton);
 
   const embed = new EmbedBuilder()
-    .setTitle(`🌎 WorldWar #${warNumber}`)
+    .setTitle(`🕯️ RealmWar #${warNumber}`)
     .setDescription(
-      `> An epic battle is about to begin! Warriors from across the realm are gathering for the ultimate showdown.\n\n` +
-        `⚔️ **Battle Requirements**\n` +
-        `• Minimum Warriors: ${min}\n` +
-        `• Maximum Warriors: ${max}\n\n` +
-        `🎮 **Join the Battle!**\n` +
-        `Click below to enter the battlefield!`
+      `> The cursed lands awaken. Champions and fiends gather for a night of blood and shadow.\n\n` +
+        `🩸 **Dark Ritual Requirements**\n` +
+        `• Minimum Champions: ${min}\n` +
+        `• Maximum Champions: ${max}\n\n` +
+        `🕯️ **Join the Ritual!**\n` +
+        `Click below to enter the haunted battlefield!`
     )
-    .setColor('#FF4444')
+    .setColor('#2B1B2F')
     .setTimestamp();
 
   await interaction.reply({ embeds: [embed], components: [row] });
 }
 
 async function startGame(interaction) {
-  const activeGame = await WorldWar.findOne({ status: 'active' });
+  const activeGame = await RealmWar.findOne({ status: 'active' });
   if (!activeGame)
     return interaction.reply(
-      'No active WorldWar game found. Use `/worldwar setup` first.'
+      'No active RealmWar found. Use `/realmwar setup` first.'
     );
 
   if (activeGame.participants.length < activeGame.minParticipants) {
     return interaction.reply(
-      `Not enough participants to start the game. At least ${activeGame.minParticipants} are required.`
+      `Not enough champions to begin the ritual. At least ${activeGame.minParticipants} are required.`
     );
   }
 
-  interaction.reply(`WorldWar #${activeGame.warNumber} is starting!`);
+  interaction.reply(`RealmWar #${activeGame.warNumber} begins! The darkness stirs...`);
   await runGame(interaction.channel, activeGame, interaction);
 }
 
 async function cancelGame(interaction) {
-  const activeGame = await WorldWar.findOne({ status: 'active' });
+  const activeGame = await RealmWar.findOne({ status: 'active' });
   if (!activeGame)
-    return interaction.reply('No active WorldWar game to cancel.');
+    return interaction.reply('No active RealmWar to cancel.');
 
   activeGame.status = 'canceled';
   await activeGame.save();
 
-  interaction.reply(`WorldWar #${activeGame.warNumber} has been canceled.`);
+  interaction.reply(`RealmWar #${activeGame.warNumber} has been canceled. The shadows recede.`);
 }
 
 async function stopGame(interaction) {
-  const activeGame = await WorldWar.findOne({ status: 'active' });
-  if (!activeGame) return interaction.reply('No active WorldWar game to stop.');
+  const activeGame = await RealmWar.findOne({ status: 'active' });
+  if (!activeGame) return interaction.reply('No active RealmWar to stop.');
 
   activeGame.status = 'completed';
   activeGame.endedAt = Date.now();
   await activeGame.save();
 
   interaction.reply(
-    `WorldWar #${activeGame.warNumber} has been stopped early.`
+    `RealmWar #${activeGame.warNumber} has ended before the last soul fell.`
   );
 }
 
@@ -278,31 +278,30 @@ async function announceElimination(channel, killer, victim, remaining, guild) {
   ctx.drawImage(sword, swordX, swordY, swordWidth, swordHeight);
 
   const eliminationMessages = [
-    `⚔️ A mighty clash! <@${killer}> emerges victorious over <@${victim}>!`,
-    `☠️ The battlefield claims another as <@${killer}> eliminates <@${victim}>!`,
-    `⚡ With lightning speed, <@${killer}> strikes down <@${victim}>!`,
-    `🗡️ <@${victim}> falls to <@${killer}>'s superior tactics!`,
-    `💥 In an explosive confrontation, <@${killer}> prevails over <@${victim}>!`,
-    `🔥 <@${killer}> unleashes a devastating attack, leaving <@${victim}> in ruins!`,
-    `⚡ Like thunder from above, <@${killer}> smites <@${victim}>!`,
-    `🌪️ In a whirlwind of steel, <@${killer}> overwhelms <@${victim}>!`,
-    `💫 <@${killer}> executes a perfect strike, spelling doom for <@${victim}>!`,
-    `⚔️ <@${victim}> meets their end at <@${killer}>'s masterful blade!`,
-    `🎯 With deadly precision, <@${killer}> eliminates <@${victim}>!`,
-    `💀 <@${victim}>'s last sight was <@${killer}>'s unstoppable assault!`,
-    `⚡ <@${killer}> channels the power of lightning to destroy <@${victim}>!`,
-    `🗡️ A dance of blades ends with <@${killer}> standing over <@${victim}>!`,
-    `🔥 <@${killer}> burns through <@${victim}>'s defenses like wildfire!`,
-    `💥 <@${killer}> crushes <@${victim}>'s hopes of victory!`,
-    `⚔️ <@${victim}> learns too late of <@${killer}>'s true power!`,
-    `🌋 Like an erupting volcano, <@${killer}> obliterates <@${victim}>!`,
-    `❄️ <@${killer}> freezes <@${victim}>'s dreams of victory!`,
-    `⛈️ <@${killer}> rains destruction upon <@${victim}>!`,
-    `🌠 <@${killer}> becomes a legend by defeating <@${victim}>!`,
-    `🏃 <@${victim}> couldn't escape <@${killer}>'s relentless pursuit!`,
-    `💫 <@${killer}> performs a devastating combo on <@${victim}>!`,
-    `🎭 <@${victim}>'s story ends at <@${killer}>'s hands!`,
-    `🌊 <@${killer}> drowns <@${victim}>'s hopes in a tide of power!`,
+    `🩸 The shadows claim <@${victim}> as <@${killer}> delivers a cursed blow!`,
+    `☠️ <@${killer}>'s dark magic consumes <@${victim}>!`,
+    `🌑 <@${victim}> is lost to the abyss by <@${killer}>'s hand!`,
+    `�️ <@${killer}> whispers a forbidden spell, ending <@${victim}>'s journey!`,
+    `🦇 <@${killer}> unleashes a swarm of night creatures upon <@${victim}>!`,
+    `💀 <@${victim}> is devoured by the darkness summoned by <@${killer}>!`,
+    `🌪️ <@${killer}>'s shadow storm obliterates <@${victim}>!`,
+    `🗡️ <@${victim}> falls to <@${killer}>'s cursed blade!`,
+    `🔥 <@${killer}> incinerates <@${victim}> with hellfire!`,
+    `🌘 <@${victim}> fades into oblivion as <@${killer}> stands victorious!`,
+    `🕸️ <@${killer}> traps <@${victim}> in a web of nightmares!`,
+    `🩸 <@${killer}> drinks the soul of <@${victim}>!`,
+    `🌑 <@${killer}> banishes <@${victim}> to the realm of lost souls!`,
+    `🦇 <@${killer}> calls forth the night to consume <@${victim}>!`,
+    `💀 <@${victim}>'s last breath is stolen by <@${killer}>'s curse!`,
+    `🕯️ <@${killer}> extinguishes <@${victim}>'s hope!`,
+    `🩸 <@${killer}> marks <@${victim}> for eternal darkness!`,
+    `🌑 <@${killer}> shrouds <@${victim}> in endless night!`,
+    `🦇 <@${killer}> feasts on <@${victim}>'s fear!`,
+    `💀 <@${victim}> is erased from the mortal realm by <@${killer}>!`,
+    `🌪️ <@${killer}>'s dark wind sweeps away <@${victim}>!`,
+    `🗡️ <@${victim}> succumbs to <@${killer}>'s shadow strike!`,
+    `🔥 <@${killer}> scorches <@${victim}>'s soul!`,
+    `🌘 <@${victim}> is forgotten in the void by <@${killer}>!`,
   ];
 
   const eliminationMessage =
@@ -313,16 +312,16 @@ async function announceElimination(channel, killer, victim, remaining, guild) {
   });
 
   const embed = new EmbedBuilder()
-    .setTitle('☠️ Battlefield Report')
+    .setTitle('🕯️ Ritual Report')
     .setDescription(eliminationMessage)
     .setImage('attachment://elimination.png')
-    .setColor('#FF6B6B')
+    .setColor('#2B1B2F')
     .addFields(
-      { name: '⚔️ Victor', value: `<@${killer}>`, inline: true },
-      { name: '💀 Eliminated', value: `<@${victim}>`, inline: true },
+      { name: '🩸 Victor', value: `<@${killer}>`, inline: true },
+      { name: '💀 Banished', value: `<@${victim}>`, inline: true },
       {
-        name: '🎯 Remaining Warriors',
-        value: `${remaining} fighters remain`,
+        name: '� Remaining Champions',
+        value: `${remaining} souls remain`,
         inline: false,
       }
     )
@@ -377,22 +376,46 @@ async function displayWinner(
   });
 
   const embed = new EmbedBuilder()
-    .setTitle(`👑 Champion of WorldWar #${warNumber}`)
+    .setTitle(`🩸 Champion of RealmWar #${warNumber}`)
     .setDescription(
-      `> The dust settles... A lone warrior stands victorious!\n\n` +
-        `🏆 **CHAMPION: <@${winner}>**`
+      `> The ritual ends... One soul stands above the rest, crowned in darkness!\n\n` +
+        `🩸 **CHAMPION: <@${winner}>**`
     )
     .setImage('attachment://winner.png')
-    .setColor('#FFD700')
+    .setColor('#2B1B2F')
     .addFields(
       {
-        name: '⚔️ Warrior Stats',
-        value: `Kills: ${kills[winner]}\nSurvival Time: ${survivorTime} minutes`,
+        name: '🕯️ Champion Stats',
+        value: `Banished: ${kills[winner]}\nSurvival Time: ${survivorTime} minutes`,
         inline: true,
       },
-      { name: '🌟 Achievement', value: 'Ultimate Warrior', inline: true }
+      { name: '� Achievement', value: 'RealmWar Champion', inline: true }
     )
     .setTimestamp();
 
   await channel.send({ embeds: [embed], files: [attachment] });
+
+  // --- Assign winner role ---
+  try {
+    const ServerRealmWarConfig = require('../../models/ServerRealmWarConfig');
+    const config = await ServerRealmWarConfig.findOne({ guildId: guild.id });
+    if (config && config.winnerRoleId) {
+      const winnerRole = guild.roles.cache.get(config.winnerRoleId);
+      if (winnerRole) {
+        // Remove role from all members who have it
+        for (const member of guild.members.cache.values()) {
+          if (member.roles.cache.has(winnerRole.id) && member.id !== winner) {
+            await member.roles.remove(winnerRole).catch(() => {});
+          }
+        }
+        // Add role to winner
+        const winnerMember = guild.members.cache.get(winner);
+        if (winnerMember) {
+          await winnerMember.roles.add(winnerRole).catch(() => {});
+        }
+      }
+    }
+  } catch (e) {
+    console.error('Error assigning RealmWar winner role:', e);
+  }
 }

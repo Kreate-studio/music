@@ -41,6 +41,11 @@ module.exports = {
             .setName('channel')
             .setDescription('Optional: Channel to host the giveaway.')
         )
+        .addStringOption((option) =>
+          option
+            .setName('image')
+            .setDescription('Optional: Image URL to display in the giveaway embed.')
+        )
     )
     .addSubcommand((subcommand) =>
       subcommand
